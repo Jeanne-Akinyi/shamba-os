@@ -1,0 +1,244 @@
+{
+  "name": "shamba whatsApp bot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2a4790e3-e498-4b24-9e4d-d52cf22c5e0e",
+      "name": "Webhook",
+      "webhookId": "980c3425-b2ce-430f-aae3-599c1139413d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "175b53de-22dc-4e0f-8530-1918207543f5",
+              "leftValue": "=Value 1: {{$json.body.NumMedia}}\nOperation: Is Not Equal  ",
+              "rightValue": "Value 2: 0",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3895b9f4-df32-4caf-abe4-c71dc8f190e5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e6e5d83-475a-47df-8c0d-c4139b8506c9",
+              "name": "disease",
+              "value": "Gray Leaf Spot",
+              "type": "string"
+            },
+            {
+              "id": "e2d7a365-20a3-486e-a8ff-9b26baae9259",
+              "name": "confidence",
+              "value": 0.87,
+              "type": "number"
+            },
+            {
+              "id": "7224f75b-6799-486f-a116-774d6655486b",
+              "name": "farmer_phone",
+              "value": "={{$json.body.From}}",
+              "type": "string"
+            },
+            {
+              "id": "746b905d-f56a-4f17-98aa-6959424c9ed3",
+              "name": "image_url",
+              "value": "={{$json.body.MediaUrl0}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        -32
+      ],
+      "id": "5396a674-579f-4095-8bfb-55ac330779bc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "from": "whatsapp:+14155238886",
+        "to": "=whatsapp:+254746216113",
+        "toWhatsapp": true,
+        "message": "Please send a photo of the affected leaf for diagnosis.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        400,
+        112
+      ],
+      "id": "555783da-7fe3-48ec-b5b9-52853998d3bd",
+      "name": "Send an SMS/MMS/WhatsApp message",
+      "credentials": {
+        "twilioApi": {
+          "id": "fZ50HkmbyWCP6C6S",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "observations",
+        "dataToSend": "autoMapInputData"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -32
+      ],
+      "id": "84d904b7-6751-497d-9a4a-25cd865ff867",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "SHRt8T1O3YkJhCIN",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "whatsapp:+14155238886",
+        "to": "={{$json.farmer_phone}}",
+        "toWhatsapp": true,
+        "message": "=Message: 🌾 Shamba OS Diagnosis  Disease: {{$json.disease}} Confidence: {{$json.confidence}}%  💊 Treatment: Mancozeb 80% WP - Mix 50g per 20L water 💰 Cost: KES 350 🌿 Organic: Neem oil spray",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -32
+      ],
+      "id": "132af572-cc0f-4ff7-92b3-b0b87995b62f",
+      "name": "Send an SMS/MMS/WhatsApp message1",
+      "credentials": {
+        "twilioApi": {
+          "id": "fZ50HkmbyWCP6C6S",
+          "name": "Twilio account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "body": {
+            "From": "whatsapp:+254712345678",
+            "Body": "test message",
+            "NumMedia": "1",
+            "MediaUrl0": "https://demo.twilio.com/owl.png"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "662b7a38-d098-493c-a896-c864fc703a44",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "839c02183eb98d2072d95699c5336c407de410a94ff886296dbf3053bc640759"
+  },
+  "id": "rtqtPYapc59xEmty",
+  "tags": []
+}
